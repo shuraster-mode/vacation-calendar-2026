@@ -15,6 +15,21 @@
   let activePointerId = null;
   let previewKeys = new Set();
 
+  const MONTH_LOWER = [
+    "январь",
+    "февраль",
+    "март",
+    "апрель",
+    "май",
+    "июнь",
+    "июль",
+    "август",
+    "сентябрь",
+    "октябрь",
+    "ноябрь",
+    "декабрь",
+  ];
+
   const els = {
     yearGrid: document.getElementById("yearGrid"),
     paidCount: document.getElementById("paidCount"),
@@ -26,6 +41,11 @@
     longCheckText: document.getElementById("longCheckText"),
     selectionHint: document.getElementById("selectionHint"),
     clearAll: document.getElementById("clearAll"),
+    copyExport: document.getElementById("copyExport"),
+    downloadExport: document.getElementById("downloadExport"),
+    exportBox: document.getElementById("exportBox"),
+    exportPreview: document.getElementById("exportPreview"),
+    exportStatus: document.getElementById("exportStatus"),
   };
 
   function rangeKeys(a, b) {
@@ -125,6 +145,146 @@
     }, 4200);
   }
 
+  /** Russian plural for день: 1 день, 2 дня, 5 дней */
+  function dayWord(n) {
+    const abs = Math.abs(n) % 100;
+    const last = abs % 10;
+    if (abs > 10 && abs < 20) return "дней";
+    if (last === 1) return "день";
+    if (last >= 2 && last <= 4) return "дня";
+    return "дней";
+  }
+
+  /**
+   * Contiguous calendar keys → lines split at month boundaries.
+   * Style: `январь - с 11 по 15 - 5 дней`
+   */
+  function formatRangesForKind(kind) {
+    const keys = [...selection.entries()]
+      .filter(([, v]) => v === kind)
+      .map(([k]) => k)
+      .sort();
+    if (!keys.length) return [];
+
+    const lines = [];
+    let runStart = keys[0];
+    let runPrev = keys[0];
+
+    const flush = (startKey, endKey) => {
+      let cursor = cal.parseKey(startKey);
+      const end = cal.parseKey(endKey);
+      while (cursor <= end) {
+        const month = cursor.getMonth();
+        const year = cursor.getFullYear();
+        const fromDay = cursor.getDate();
+        const lastOfMonth = new Date(year, month + 1, 0);
+        const segmentEnd = end < lastOfMonth ? end : lastOfMonth;
+        const toDay = segmentEnd.getDate();
+        const count = toDay - fromDay + 1;
+        lines.push(
+          `${MONTH_LOWER[month]} - с ${fromDay} по ${toDay} - ${count} ${dayWord(count)}`
+        );
+        cursor = new Date(year, month + 1, 1);
+      }
+    };
+
+    for (let i = 1; i < keys.length; i++) {
+      const prev = cal.parseKey(runPrev);
+      const curr = cal.parseKey(keys[i]);
+      const diff = (curr - prev) / 86400000;
+      if (diff === 1) {
+        runPrev = keys[i];
+      } else {
+        flush(runStart, runPrev);
+        runStart = keys[i];
+        runPrev = keys[i];
+      }
+    }
+    flush(runStart, runPrev);
+    return lines;
+  }
+
+  function buildExportText() {
+    const paidLines = formatRangesForKind("paid");
+    const unpaidLines = formatRangesForKind("unpaid");
+    if (!paidLines.length && !unpaidLines.length) return "";
+
+    const parts = [];
+    if (paidLines.length && unpaidLines.length) {
+      parts.push("Оплачиваемые");
+      parts.push(...paidLines);
+      parts.push("");
+      parts.push("Неоплачиваемые");
+      parts.push(...unpaidLines);
+    } else if (paidLines.length) {
+      parts.push(...paidLines);
+    } else {
+      parts.push(...unpaidLines);
+    }
+    return parts.join("\n");
+  }
+
+  function refreshExportPreview() {
+    const text = buildExportText();
+    if (!text) {
+      els.exportBox.hidden = true;
+      els.exportPreview.textContent = "";
+      els.copyExport.disabled = true;
+      els.downloadExport.disabled = true;
+      return text;
+    }
+    els.exportBox.hidden = false;
+    els.exportPreview.textContent = text;
+    els.copyExport.disabled = false;
+    els.downloadExport.disabled = false;
+    return text;
+  }
+
+  async function copyExportText() {
+    const text = buildExportText();
+    if (!text) {
+      flashHint("Сначала отметьте дни отпуска.");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      els.exportStatus.textContent = "Скопировано";
+      clearTimeout(copyExportText._t);
+      copyExportText._t = setTimeout(() => {
+        els.exportStatus.textContent = "";
+      }, 2000);
+    } catch {
+      // Fallback for non-secure contexts
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      els.exportStatus.textContent = "Скопировано";
+    }
+  }
+
+  function downloadExportText() {
+    const text = buildExportText();
+    if (!text) {
+      flashHint("Сначала отметьте дни отпуска.");
+      return;
+    }
+    const blob = new Blob([text + "\n"], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "otpusk-2026.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+    els.exportStatus.textContent = "Файл скачан";
+    clearTimeout(downloadExportText._t);
+    downloadExportText._t = setTimeout(() => {
+      els.exportStatus.textContent = "";
+    }, 2000);
+  }
+
   function applyRange(fromKey, toKey) {
     const keys = rangeKeys(fromKey, toKey);
 
@@ -181,6 +341,8 @@
     } else {
       els.longCheckText.innerHTML = `Нужен длинный блок: минимум <strong>${LONG_BLOCK} календарных дней</strong> подряд оплачиваемого отпуска.`;
     }
+
+    refreshExportPreview();
   }
 
   function buildMonth(year, month) {
@@ -303,6 +465,13 @@
       renderSelection();
       updateStats();
       setMode(mode);
+    });
+
+    els.copyExport.addEventListener("click", () => {
+      copyExportText();
+    });
+    els.downloadExport.addEventListener("click", () => {
+      downloadExportText();
     });
 
     els.yearGrid.addEventListener("pointerdown", (e) => {

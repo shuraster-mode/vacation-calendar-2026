@@ -41,7 +41,17 @@
             <button type="button" data-mode="erase">Стереть</button>
           </div>
           <button type="button" class="btn" id="clearAll">Очистить всё</button>
+          <button type="button" class="btn" id="copyExport" title="Скопировать выбранные дни">Копировать</button>
+          <button type="button" class="btn" id="downloadExport" title="Скачать список в .txt">Скачать .txt</button>
           <span class="hint" id="selectionHint">Кликните день начала, затем день конца диапазона. Можно тянуть мышью.</span>
+        </div>
+
+        <div class="export-box" id="exportBox" hidden>
+          <div class="export-head">
+            <span class="export-title">Список отпуска</span>
+            <span class="export-status" id="exportStatus" aria-live="polite"></span>
+          </div>
+          <pre class="export-preview" id="exportPreview"></pre>
         </div>
 
         <div class="stats" aria-live="polite">
