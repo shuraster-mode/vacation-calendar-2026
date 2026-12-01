@@ -1,7 +1,7 @@
 (() => {
   const PAID_LIMIT = 28;
   const LONG_BLOCK = 14;
-  const STORAGE_KEY = "vacation-planner-2026-v1";
+  const STORAGE_KEY = "vacation-planner-2027-v1";
   const cal = window.RF_CALENDAR;
 
   /** @type {Map<string, 'paid'|'unpaid'>} */
@@ -275,7 +275,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "otpusk-2026.txt";
+    a.download = "otpusk-2027.txt";
     a.click();
     URL.revokeObjectURL(url);
     els.exportStatus.textContent = "Файл скачан";
