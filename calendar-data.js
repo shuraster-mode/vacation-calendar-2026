@@ -63,6 +63,12 @@ window.RF_CALENDAR.parseKey = function (key) {
   return new Date(y, m - 1, d);
 };
 
+/** Нерабочий праздничный день по ст. 112 ТК РФ */
+window.RF_CALENDAR.isPublicHoliday = function (dateOrKey) {
+  const key = typeof dateOrKey === "string" ? dateOrKey : this.toKey(dateOrKey);
+  return Boolean(this.holidays[key]);
+};
+
 /** Нерабочий день: выходной, праздник или перенесённый выходной */
 window.RF_CALENDAR.isNonWorking = function (dateOrKey) {
   const key = typeof dateOrKey === "string" ? dateOrKey : this.toKey(dateOrKey);
@@ -75,9 +81,18 @@ window.RF_CALENDAR.isNonWorking = function (dateOrKey) {
   );
 };
 
-/** Рабочий день — расходует оплачиваемый отпуск при выборе */
+/** Рабочий день производственного календаря */
 window.RF_CALENDAR.isWorkingDay = function (dateOrKey) {
   return !this.isNonWorking(dateOrKey);
+};
+
+/**
+ * День расходует лимит 28 оплачиваемых (ст. 120 ТК РФ):
+ * календарные дни отпуска, кроме нерабочих праздничных (ст. 112).
+ * Выходные и переносы выходных внутри периода считаются.
+ */
+window.RF_CALENDAR.countsTowardPaidQuota = function (dateOrKey) {
+  return !this.isPublicHoliday(dateOrKey);
 };
 
 window.RF_CALENDAR.dayKind = function (dateOrKey) {
