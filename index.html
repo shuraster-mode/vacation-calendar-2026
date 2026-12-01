@@ -15,7 +15,7 @@
     <title>Отпуск 2027 — планировщик по производственному календарю РФ</title>
     <meta
       name="description"
-      content="Интерактивный календарь отпуска на 2027 год с праздниками и выходными РФ, учётом 28 оплачиваемых дней и длинного блока от 14 дней."
+      content="Интерактивный календарь отпуска на 2027 год: 28 оплачиваемых календарных дней по ст. 120 ТК РФ (праздники ст. 112 не в лимит), длинный блок от 14 дней."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -31,14 +31,16 @@
         <h1 class="brand">Отпуск <span>2027</span></h1>
         <p class="lede">
           Планируйте отпуск по производственному календарю РФ: отмечайте дни,
-          следите за лимитом 28 оплачиваемых и проверьте длинный блок от 14 дней.
+          следите за лимитом 28 календарных оплачиваемых и проверьте длинный блок от 14 дней.
         </p>
         <p class="rule-note">
-          <strong>Как считаем дни.</strong> Оплачиваемый отпуск расходует только
-          <em>рабочие</em> дни (пн–пт без праздников и переносов). Выходные и
-          праздники внутри блока не уменьшают лимит 28. Неоплачиваемые дни —
-          отдельно и без лимита. Длинный блок: минимум одна непрерывная часть
-          <em>оплачиваемого</em> отпуска ≥ 14 календарных дней подряд.
+          <strong>Как считаем дни (ст. 120 ТК РФ).</strong> Оплачиваемый отпуск —
+          в <em>календарных</em> днях: рабочие, выходные (сб/вс) и переносы выходных
+          внутри периода <em>расходуют</em> лимит 28. Нерабочие праздничные дни
+          (ст. 112) внутри периода <em>не</em> считаются в 28 — отпуск визуально
+          длиннее, но квота не тратится. Неоплачиваемые — отдельно и без лимита.
+          Длинный блок: минимум одна непрерывная часть <em>оплачиваемого</em>
+          отпуска ≥ 14 календарных дней подряд.
         </p>
       </header>
 
@@ -67,7 +69,7 @@
           <div class="stat">
             <span class="stat-label">Оплачиваемые</span>
             <div class="stat-value" id="paidCount">0</div>
-            <div class="stat-sub">рабочих дней в отпуске</div>
+            <div class="stat-sub">календарных в лимит 28</div>
           </div>
           <div class="stat">
             <span class="stat-label">Осталось из 28</span>
@@ -77,12 +79,12 @@
           <div class="stat">
             <span class="stat-label">Неоплачиваемые</span>
             <div class="stat-value" id="unpaidCount">0</div>
-            <div class="stat-sub">без лимита</div>
+            <div class="stat-sub">календарных, без лимита</div>
           </div>
           <div class="stat">
             <span class="stat-label">Календарных в отпуске</span>
             <div class="stat-value" id="calendarCount">0</div>
-            <div class="stat-sub">все отмеченные дни</div>
+            <div class="stat-sub">включая праздники в блоке</div>
           </div>
           <div class="long-check" id="longCheck">
             <span class="dot" aria-hidden="true"></span>
@@ -98,8 +100,9 @@
 
       <div class="legend" aria-label="Легенда">
         <span class="legend-item"><span class="swatch work"></span> Рабочий день</span>
-        <span class="legend-item"><span class="swatch weekend"></span> Выходной</span>
-        <span class="legend-item"><span class="swatch holiday"></span> Праздник / перенос</span>
+        <span class="legend-item"><span class="swatch weekend"></span> Выходной (в лимит 28)</span>
+        <span class="legend-item"><span class="swatch holiday"></span> Праздник ст. 112 (не в лимит)</span>
+        <span class="legend-item"><span class="swatch holiday"></span> Перенос выходного (в лимит)</span>
         <span class="legend-item"><span class="swatch paid"></span> Оплачиваемый отпуск</span>
         <span class="legend-item"><span class="swatch unpaid"></span> Неоплачиваемый</span>
       </div>

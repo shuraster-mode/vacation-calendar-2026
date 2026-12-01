@@ -79,18 +79,27 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(selection)));
   }
 
-  function countPaidWorking() {
+  /** Оплачиваемые дни в лимит 28: календарные минус праздники ст. 112 */
+  function countPaidQuota() {
     let n = 0;
     for (const [k, kind] of selection) {
-      if (kind === "paid" && cal.isWorkingDay(k)) n += 1;
+      if (kind === "paid" && cal.countsTowardPaidQuota(k)) n += 1;
     }
     return n;
   }
 
-  function countUnpaidWorking() {
+  function countUnpaidDays() {
+    let n = 0;
+    for (const [, kind] of selection) {
+      if (kind === "unpaid") n += 1;
+    }
+    return n;
+  }
+
+  function countHolidaysInPaid() {
     let n = 0;
     for (const [k, kind] of selection) {
-      if (kind === "unpaid" && cal.isWorkingDay(k)) n += 1;
+      if (kind === "paid" && cal.isPublicHoliday(k)) n += 1;
     }
     return n;
   }
@@ -157,7 +166,8 @@
 
   /**
    * Contiguous calendar keys → lines split at month boundaries.
-   * Style: `январь - с 11 по 15 - 5 дней`
+   * Paid: calendar span + quota days (excl. ст. 112 holidays).
+   * Style: `январь - с 11 по 15 - 5 дней` or with holiday note.
    */
   function formatRangesForKind(kind) {
     const keys = [...selection.entries()]
@@ -180,10 +190,33 @@
         const lastOfMonth = new Date(year, month + 1, 0);
         const segmentEnd = end < lastOfMonth ? end : lastOfMonth;
         const toDay = segmentEnd.getDate();
-        const count = toDay - fromDay + 1;
-        lines.push(
-          `${MONTH_LOWER[month]} - с ${fromDay} по ${toDay} - ${count} ${dayWord(count)}`
-        );
+        const calendarCount = toDay - fromDay + 1;
+
+        if (kind === "paid") {
+          let quota = 0;
+          let holidayCount = 0;
+          for (
+            let d = new Date(cursor);
+            d <= segmentEnd;
+            d.setDate(d.getDate() + 1)
+          ) {
+            if (cal.isPublicHoliday(d)) holidayCount += 1;
+            else quota += 1;
+          }
+          if (holidayCount > 0) {
+            lines.push(
+              `${MONTH_LOWER[month]} - с ${fromDay} по ${toDay} - ${quota} ${dayWord(quota)} в лимит (${calendarCount} календарных, праздники ст. 112 не считаются)`
+            );
+          } else {
+            lines.push(
+              `${MONTH_LOWER[month]} - с ${fromDay} по ${toDay} - ${quota} ${dayWord(quota)}`
+            );
+          }
+        } else {
+          lines.push(
+            `${MONTH_LOWER[month]} - с ${fromDay} по ${toDay} - ${calendarCount} ${dayWord(calendarCount)}`
+          );
+        }
         cursor = new Date(year, month + 1, 1);
       }
     };
@@ -292,14 +325,14 @@
       keys.forEach((k) => selection.delete(k));
     } else {
       if (mode === "paid") {
-        let projected = countPaidWorking();
+        let projected = countPaidQuota();
         for (const k of keys) {
           if (selection.get(k) === "paid") continue;
-          if (cal.isWorkingDay(k)) projected += 1;
+          if (cal.countsTowardPaidQuota(k)) projected += 1;
         }
         if (projected > PAID_LIMIT) {
           flashHint(
-            `Лимит 28 оплачиваемых рабочих дней. Превышение на ${projected - PAID_LIMIT}. Сократите диапазон или отметьте как неоплачиваемые.`
+            `Лимит 28 оплачиваемых календарных дней (без праздников ст. 112). Превышение на ${projected - PAID_LIMIT}. Сократите диапазон или отметьте как неоплачиваемые.`
           );
         }
       }
@@ -315,9 +348,10 @@
   }
 
   function updateStats() {
-    const paid = countPaidWorking();
-    const unpaid = countUnpaidWorking();
+    const paid = countPaidQuota();
+    const unpaid = countUnpaidDays();
     const calendarDays = selection.size;
+    const holidaysSkipped = countHolidaysInPaid();
     const left = PAID_LIMIT - paid;
     const block = longestPaidBlock();
 
@@ -326,7 +360,13 @@
     els.paidLeft.className =
       "stat-value" + (left < 0 ? " bad" : left <= 5 ? " warn" : "");
     els.paidLeftSub.textContent =
-      left < 0 ? `превышение на ${-left}` : left === 0 ? "лимит выбран" : "можно ещё взять";
+      left < 0
+        ? `превышение на ${-left}`
+        : left === 0
+          ? "лимит выбран"
+          : holidaysSkipped > 0
+            ? `можно ещё взять · ${holidaysSkipped} праздн. вне лимита`
+            : "можно ещё взять";
     els.unpaidCount.textContent = String(unpaid);
     els.calendarCount.textContent = String(calendarDays);
 
