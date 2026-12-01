@@ -2,6 +2,10 @@
 
 Интерактивный планировщик отпуска по производственному календарю РФ на 2027 год.
 
+## Публичная ссылка
+
+GitHub Pages: https://shuraster-mode.github.io/vacation-calendar-2026/
+
 ## Запуск
 
 ```bash

@@ -3,6 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      // Project Pages live under /vacation-calendar-2026/; keep local preview working.
+      (function () {
+        var host = location.hostname;
+        if (host.endsWith("github.io")) {
+          document.write('<base href="/vacation-calendar-2026/">');
+        }
+      })();
+    </script>
     <title>Отпуск 2027 — планировщик по производственному календарю РФ</title>
     <meta
       name="description"
