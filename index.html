@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Отпуск 2026 — планировщик по производственному календарю РФ</title>
+    <meta
+      name="description"
+      content="Интерактивный календарь отпуска на 2026 год с праздниками и выходными РФ, учётом 28 оплачиваемых дней и длинного блока от 14 дней."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="hero">
+        <h1 class="brand">Отпуск <span>2026</span></h1>
+        <p class="lede">
+          Планируйте отпуск по производственному календарю РФ: отмечайте дни,
+          следите за лимитом 28 оплачиваемых и проверьте длинный блок от 14 дней.
+        </p>
+        <p class="rule-note">
+          <strong>Как считаем дни.</strong> Оплачиваемый отпуск расходует только
+          <em>рабочие</em> дни (пн–пт без праздников и переносов). Выходные и
+          праздники внутри блока не уменьшают лимит 28. Неоплачиваемые дни —
+          отдельно и без лимита. Длинный блок: минимум одна непрерывная часть
+          <em>оплачиваемого</em> отпуска ≥ 14 календарных дней подряд.
+        </p>
+      </header>
+
+      <section class="panel" aria-label="Управление и счётчики">
+        <div class="toolbar">
+          <div class="mode-switch" role="group" aria-label="Режим выделения">
+            <button type="button" data-mode="paid" class="active">Оплачиваемые</button>
+            <button type="button" data-mode="unpaid">Неоплачиваемые</button>
+            <button type="button" data-mode="erase">Стереть</button>
+          </div>
+          <button type="button" class="btn" id="clearAll">Очистить всё</button>
+          <span class="hint" id="selectionHint">Кликните день начала, затем день конца диапазона. Можно тянуть мышью.</span>
+        </div>
+
+        <div class="stats" aria-live="polite">
+          <div class="stat">
+            <span class="stat-label">Оплачиваемые</span>
+            <div class="stat-value" id="paidCount">0</div>
+            <div class="stat-sub">рабочих дней в отпуске</div>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Осталось из 28</span>
+            <div class="stat-value" id="paidLeft">28</div>
+            <div class="stat-sub" id="paidLeftSub">можно ещё взять</div>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Неоплачиваемые</span>
+            <div class="stat-value" id="unpaidCount">0</div>
+            <div class="stat-sub">без лимита</div>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Календарных в отпуске</span>
+            <div class="stat-value" id="calendarCount">0</div>
+            <div class="stat-sub">все отмеченные дни</div>
+          </div>
+          <div class="long-check" id="longCheck">
+            <span class="dot" aria-hidden="true"></span>
+            <p id="longCheckText">
+              Нужен длинный блок: минимум <strong>14 календарных дней</strong> подряд
+              оплачиваемого отпуска.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="year-grid" id="yearGrid" aria-label="Календарь на 2026 год"></section>
+
+      <div class="legend" aria-label="Легенда">
+        <span class="legend-item"><span class="swatch work"></span> Рабочий день</span>
+        <span class="legend-item"><span class="swatch weekend"></span> Выходной</span>
+        <span class="legend-item"><span class="swatch holiday"></span> Праздник / перенос</span>
+        <span class="legend-item"><span class="swatch paid"></span> Оплачиваемый отпуск</span>
+        <span class="legend-item"><span class="swatch unpaid"></span> Неоплачиваемый</span>
+      </div>
+
+      <p class="footer-note">
+        Календарь 2026: праздники по ст. 112 ТК РФ; переносы — Постановление Правительства РФ
+        от 24.09.2025 № 1466 (3 января → 9 января, 4 января → 31 декабря). Данные хранятся
+        только в этом браузере.
+      </p>
+    </main>
+
+    <script src="./calendar-data.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
